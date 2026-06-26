@@ -1,0 +1,6 @@
+{
+  "name": "AI Network Engineer",
+  "description": "An enterprise AI-powered network monitoring, remote repair, and diagnostics suite for subnets, CCTV/NVR devices, and GST invoicing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

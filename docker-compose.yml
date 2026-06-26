@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  # 1. Unique Market AI Network Engineer - Main Application SaaS
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: unique_market_ai_network_engineer
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - DATABASE_URL=postgresql://postgres:unique_market_admin_99@db:5432/network_engineer
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: always
+
+  # 2. Relational Database - PostgreSQL 16
+  db:
+    image: postgres:16-alpine
+    container_name: network_engineer_db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=unique_market_admin_99
+      - POSTGRES_DB=network_engineer
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  # 3. High-Performance Cache & State Broker - Redis
+  redis:
+    image: redis:7-alpine
+    container_name: network_engineer_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    restart: always
+
+volumes:
+  pgdata:
+  redisdata:

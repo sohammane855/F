@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "Device": {
+      "title": "Device",
+      "description": "A network device monitored by the system",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["Router", "Switch", "Server", "NVR", "DVR", "IP Camera"] },
+        "ip": { "type": "string" },
+        "mac": { "type": "string" },
+        "status": { "type": "string", "enum": ["Online", "Offline", "Warning"] },
+        "ping": { "type": "number" },
+        "packetLoss": { "type": "number" },
+        "latency": { "type": "number" },
+        "bandwidth": { "type": "string" },
+        "brand": { "type": "string" },
+        "model": { "type": "string" },
+        "vlan": { "type": "string" },
+        "dns": { "type": "string" },
+        "gateway": { "type": "string" },
+        "firmware": { "type": "string" },
+        "lastBackup": { "type": "string" },
+        "cpu": { "type": "number" },
+        "ram": { "type": "number" },
+        "storage": { "type": "string" },
+        "rtspUrl": { "type": "string" },
+        "channels": { "type": "string" }
+      },
+      "required": ["id", "name", "type", "ip", "mac", "status", "ping", "packetLoss", "latency", "bandwidth", "brand", "model", "vlan", "dns", "gateway", "firmware", "lastBackup"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "An audit log entry for system operations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "category": { "type": "string", "enum": ["Security", "Network", "Automation", "Repair"] },
+        "user": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["Success", "Failed", "Info"] }
+      },
+      "required": ["id", "timestamp", "category", "user", "message", "status"]
+    },
+    "Ticket": {
+      "title": "Ticket",
+      "description": "A support/repair ticket in the system",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "device": { "type": "string" },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "Resolved"] },
+        "assignedTechnician": { "type": "string" },
+        "createdTime": { "type": "string" }
+      },
+      "required": ["id", "title", "device", "priority", "status", "assignedTechnician", "createdTime"]
+    }
+  },
+  "firestore": {
+    "/devices/{deviceId}": {
+      "schema": "Device",
+      "description": "Collection of network devices"
+    },
+    "/auditLogs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Collection of audit logs"
+    },
+    "/tickets/{ticketId}": {
+      "schema": "Ticket",
+      "description": "Collection of support tickets"
+    }
+  }
+}

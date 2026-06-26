@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+
+    // Devices Collection
+    match /devices/{deviceId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(deviceId) && isValidDevice(incoming());
+      allow update: if isSignedIn() && isValidId(deviceId) && isValidDevice(incoming()) && (
+        incoming().id == existing().id &&
+        incoming().mac == existing().mac
+      );
+      allow delete: if isSignedIn() && isValidId(deviceId);
+    }
+    
+    function isValidDevice(data) {
+      return data.keys().hasAll(['id', 'name', 'type', 'ip', 'mac', 'status', 'ping', 'packetLoss', 'latency', 'bandwidth', 'brand', 'model', 'vlan', 'dns', 'gateway', 'firmware', 'lastBackup']) &&
+             data.keys().size() <= 25 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.type is string && data.type.size() <= 50 &&
+             data.ip is string && data.ip.size() <= 45 &&
+             data.mac is string && data.mac.size() <= 30 &&
+             data.status is string && data.status.size() <= 20 &&
+             data.ping is int &&
+             data.packetLoss is number &&
+             data.latency is int &&
+             data.bandwidth is string && data.bandwidth.size() <= 30 &&
+             data.brand is string && data.brand.size() <= 50 &&
+             data.model is string && data.model.size() <= 50 &&
+             data.vlan is string && data.vlan.size() <= 100 &&
+             data.dns is string && data.dns.size() <= 100 &&
+             data.gateway is string && data.gateway.size() <= 45 &&
+             data.firmware is string && data.firmware.size() <= 30 &&
+             data.lastBackup is string && data.lastBackup.size() <= 50;
+    }
+
+    // AuditLogs Collection
+    match /auditLogs/{logId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(logId) && isValidAuditLog(incoming());
+      allow update, delete: if false; // Immutable audit trail
+    }
+    
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'category', 'user', 'message', 'status']) &&
+             data.keys().size() == 6 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.timestamp is string && data.timestamp.size() <= 30 &&
+             data.category is string && data.category.size() <= 30 &&
+             data.user is string && data.user.size() <= 100 &&
+             data.message is string && data.message.size() <= 500 &&
+             data.status is string && data.status.size() <= 20;
+    }
+
+    // Tickets Collection
+    match /tickets/{ticketId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(ticketId) && isValidTicket(incoming());
+      allow update: if isSignedIn() && isValidId(ticketId) && isValidTicket(incoming()) && (
+        incoming().id == existing().id &&
+        incoming().device == existing().device &&
+        incoming().createdTime == existing().createdTime
+      );
+      allow delete: if isSignedIn() && isValidId(ticketId);
+    }
+    
+    function isValidTicket(data) {
+      return data.keys().hasAll(['id', 'title', 'device', 'priority', 'status', 'assignedTechnician', 'createdTime']) &&
+             data.keys().size() == 7 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.device is string && data.device.size() <= 100 &&
+             data.priority is string && data.priority.size() <= 20 &&
+             data.status is string && data.status.size() <= 20 &&
+             data.assignedTechnician is string && data.assignedTechnician.size() <= 100 &&
+             data.createdTime is string && data.createdTime.size() <= 30;
+    }
+  }
+}
